@@ -5,14 +5,14 @@
  *   pnpm import:marathon
  *   pnpm import:marathon -- --export-dir ./marathon-tv-exports --user-id <id> --dry-run
  */
-import "../envConfig";
+import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
 import { parse } from "csv-parse/sync";
 import { sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
-import { db } from "../app/db";
-import { episodeWatches, shows } from "../app/lib/schema/shows-schema";
+import { db } from "../src/db";
+import { episodeWatches, shows } from "../src/lib/schema/shows-schema";
 
 const DEFAULT_EXPORT_DIR = path.join(process.cwd(), "marathon-tv-exports");
 

@@ -4,13 +4,14 @@ Personal app for tracking TV shows and episodes, built for [Vercel](https://verc
 
 ## Tech stack
 
-- **Next.js** (App Router)
+- **TanStack Start** with TanStack Router and Query
+- **Vite** for development and production builds, deployed with **Nitro**
 - **Better Auth** (email/password) with **Drizzle ORM** on **Neon**
 - **The Movie Database (TMDB)** for TV metadata and images
 
 ## Environment variables
 
-Create a `.env.local` (see [`envConfig.ts`](envConfig.ts) — Next loads it automatically):
+Create a `.env.local`; Vite loads it automatically for local development:
 
 | Variable             | Purpose                                                                                                    |
 | -------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -37,6 +38,18 @@ pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+To verify or run the production build:
+
+```bash
+pnpm typecheck
+pnpm lint
+pnpm build
+pnpm start
+```
+
+Application routes live under `src/routes`. Parenthesized folders such as
+`(app)` and `(auth)` organize route groups without changing their URL paths.
 
 ## Marathon CSV import
 
