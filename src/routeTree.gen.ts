@@ -9,30 +9,30 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as authRouteRouteImport } from './routes/(auth)/route'
-import { Route as appRouteRouteImport } from './routes/(app)/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as appRouteRouteImport } from './routes/(app)/route'
+import { Route as authRouteRouteImport } from './routes/(auth)/route'
 import { Route as appShowsRouteRouteImport } from './routes/(app)/shows/route'
-import { Route as authSignupIndexRouteImport } from './routes/(auth)/signup/index'
-import { Route as authLoginIndexRouteImport } from './routes/(auth)/login/index'
-import { Route as appWatchListIndexRouteImport } from './routes/(app)/watch-list/index'
-import { Route as appTrendingIndexRouteImport } from './routes/(app)/trending/index'
-import { Route as appShowsIndexRouteImport } from './routes/(app)/shows/index'
 import { Route as appSearchIndexRouteImport } from './routes/(app)/search/index'
-import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as appShowsIndexRouteImport } from './routes/(app)/shows/index'
 import { Route as appShowsIdRouteImport } from './routes/(app)/shows/$id'
+import { Route as appTrendingIndexRouteImport } from './routes/(app)/trending/index'
+import { Route as appWatchListIndexRouteImport } from './routes/(app)/watch-list/index'
+import { Route as authLoginIndexRouteImport } from './routes/(auth)/login/index'
+import { Route as authSignupIndexRouteImport } from './routes/(auth)/signup/index'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
-const authRouteRoute = authRouteRouteImport.update({
-  id: '/(auth)',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const appRouteRoute = appRouteRouteImport.update({
   id: '/(app)',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const authRouteRoute = authRouteRouteImport.update({
+  id: '/(auth)',
   getParentRoute: () => rootRouteImport,
 } as any)
 const appShowsRouteRoute = appShowsRouteRouteImport.update({
@@ -40,24 +40,9 @@ const appShowsRouteRoute = appShowsRouteRouteImport.update({
   path: '/shows',
   getParentRoute: () => appRouteRoute,
 } as any)
-const authSignupIndexRoute = authSignupIndexRouteImport.update({
-  id: '/signup/',
-  path: '/signup/',
-  getParentRoute: () => authRouteRoute,
-} as any)
-const authLoginIndexRoute = authLoginIndexRouteImport.update({
-  id: '/login/',
-  path: '/login/',
-  getParentRoute: () => authRouteRoute,
-} as any)
-const appWatchListIndexRoute = appWatchListIndexRouteImport.update({
-  id: '/watch-list/',
-  path: '/watch-list/',
-  getParentRoute: () => appRouteRoute,
-} as any)
-const appTrendingIndexRoute = appTrendingIndexRouteImport.update({
-  id: '/trending/',
-  path: '/trending/',
+const appSearchIndexRoute = appSearchIndexRouteImport.update({
+  id: '/search/',
+  path: '/search/',
   getParentRoute: () => appRouteRoute,
 } as any)
 const appShowsIndexRoute = appShowsIndexRouteImport.update({
@@ -65,20 +50,35 @@ const appShowsIndexRoute = appShowsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => appShowsRouteRoute,
 } as any)
-const appSearchIndexRoute = appSearchIndexRouteImport.update({
-  id: '/search/',
-  path: '/search/',
+const appShowsIdRoute = appShowsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => appShowsRouteRoute,
+} as any)
+const appTrendingIndexRoute = appTrendingIndexRouteImport.update({
+  id: '/trending/',
+  path: '/trending/',
   getParentRoute: () => appRouteRoute,
+} as any)
+const appWatchListIndexRoute = appWatchListIndexRouteImport.update({
+  id: '/watch-list/',
+  path: '/watch-list/',
+  getParentRoute: () => appRouteRoute,
+} as any)
+const authLoginIndexRoute = authLoginIndexRouteImport.update({
+  id: '/login/',
+  path: '/login/',
+  getParentRoute: () => authRouteRoute,
+} as any)
+const authSignupIndexRoute = authSignupIndexRouteImport.update({
+  id: '/signup/',
+  path: '/signup/',
+  getParentRoute: () => authRouteRoute,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
-} as any)
-const appShowsIdRoute = appShowsIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => appShowsRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -168,25 +168,25 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/(auth)': {
-      id: '/(auth)'
-      path: ''
-      fullPath: ''
-      preLoaderRoute: typeof authRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/(app)': {
-      id: '/(app)'
-      path: ''
-      fullPath: ''
-      preLoaderRoute: typeof appRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(app)': {
+      id: '/(app)'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof appRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(auth)': {
+      id: '/(auth)'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof authRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(app)/shows': {
@@ -196,32 +196,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appShowsRouteRouteImport
       parentRoute: typeof appRouteRoute
     }
-    '/(auth)/signup/': {
-      id: '/(auth)/signup/'
-      path: '/signup'
-      fullPath: '/signup/'
-      preLoaderRoute: typeof authSignupIndexRouteImport
-      parentRoute: typeof authRouteRoute
-    }
-    '/(auth)/login/': {
-      id: '/(auth)/login/'
-      path: '/login'
-      fullPath: '/login/'
-      preLoaderRoute: typeof authLoginIndexRouteImport
-      parentRoute: typeof authRouteRoute
-    }
-    '/(app)/watch-list/': {
-      id: '/(app)/watch-list/'
-      path: '/watch-list'
-      fullPath: '/watch-list/'
-      preLoaderRoute: typeof appWatchListIndexRouteImport
-      parentRoute: typeof appRouteRoute
-    }
-    '/(app)/trending/': {
-      id: '/(app)/trending/'
-      path: '/trending'
-      fullPath: '/trending/'
-      preLoaderRoute: typeof appTrendingIndexRouteImport
+    '/(app)/search/': {
+      id: '/(app)/search/'
+      path: '/search'
+      fullPath: '/search/'
+      preLoaderRoute: typeof appSearchIndexRouteImport
       parentRoute: typeof appRouteRoute
     }
     '/(app)/shows/': {
@@ -231,12 +210,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appShowsIndexRouteImport
       parentRoute: typeof appShowsRouteRoute
     }
-    '/(app)/search/': {
-      id: '/(app)/search/'
-      path: '/search'
-      fullPath: '/search/'
-      preLoaderRoute: typeof appSearchIndexRouteImport
+    '/(app)/shows/$id': {
+      id: '/(app)/shows/$id'
+      path: '/$id'
+      fullPath: '/shows/$id'
+      preLoaderRoute: typeof appShowsIdRouteImport
+      parentRoute: typeof appShowsRouteRoute
+    }
+    '/(app)/trending/': {
+      id: '/(app)/trending/'
+      path: '/trending'
+      fullPath: '/trending/'
+      preLoaderRoute: typeof appTrendingIndexRouteImport
       parentRoute: typeof appRouteRoute
+    }
+    '/(app)/watch-list/': {
+      id: '/(app)/watch-list/'
+      path: '/watch-list'
+      fullPath: '/watch-list/'
+      preLoaderRoute: typeof appWatchListIndexRouteImport
+      parentRoute: typeof appRouteRoute
+    }
+    '/(auth)/login/': {
+      id: '/(auth)/login/'
+      path: '/login'
+      fullPath: '/login/'
+      preLoaderRoute: typeof authLoginIndexRouteImport
+      parentRoute: typeof authRouteRoute
+    }
+    '/(auth)/signup/': {
+      id: '/(auth)/signup/'
+      path: '/signup'
+      fullPath: '/signup/'
+      preLoaderRoute: typeof authSignupIndexRouteImport
+      parentRoute: typeof authRouteRoute
     }
     '/api/auth/$': {
       id: '/api/auth/$'
@@ -244,13 +251,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/auth/$'
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/(app)/shows/$id': {
-      id: '/(app)/shows/$id'
-      path: '/$id'
-      fullPath: '/shows/$id'
-      preLoaderRoute: typeof appShowsIdRouteImport
-      parentRoute: typeof appShowsRouteRoute
     }
   }
 }
