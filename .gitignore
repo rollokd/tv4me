@@ -13,12 +13,10 @@
 # testing
 /coverage
 
-# next.js
-/.next/
-/out/
-
 # production
 /build
+/.output/
+/.tanstack/
 
 # misc
 .DS_Store
@@ -36,9 +34,8 @@ yarn-error.log*
 # vercel
 .vercel
 
-# typescript
+# TypeScript
 *.tsbuildinfo
-next-env.d.ts
 
 # exports
 marathon-tv-exports
