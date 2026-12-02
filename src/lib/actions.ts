@@ -2,7 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { auth } from "./auth";
-import { getSearchResults, getSeriesInfo, getShow } from "./api";
+import { tmdbEpisodeDetailSchema } from "./tmdb-episode";
+import { getSearchResults, getSeriesInfo, getShow, getTvEpisode } from "./api";
 import {
   deleteUserShow,
   getUserLibraryPayloadForApi,
@@ -66,6 +67,21 @@ export const getShowDetails = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     await requireSession();
     return getSeriesInfo(data.showId);
+  });
+
+export const getEpisodeDetails = createServerFn({ method: "GET" })
+  .validator(
+    z.object({
+      showId: z.number().int().positive(),
+      seasonNumber: z.number().int().nonnegative(),
+      episodeNumber: z.number().int().positive(),
+    }),
+  )
+  .handler(async ({ data }) => {
+    await requireSession();
+    return tmdbEpisodeDetailSchema.parse(
+      await getTvEpisode(data.showId, data.seasonNumber, data.episodeNumber),
+    );
   });
 
 export const updateWatchedEp = createServerFn({ method: "POST" })
