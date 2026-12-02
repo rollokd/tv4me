@@ -28,7 +28,9 @@ export const auth = betterAuth({
       "localhost:3000",
       "localhost:5173",
       "tv4me.app",
-      "*.vercel.app",
+      // Only this project's Vercel URLs, not every *.vercel.app deployment.
+      "tv4me-rollos-projects-b7537417.vercel.app",
+      "tv4me-*-rollos-projects-b7537417.vercel.app",
     ],
     protocol: process.env.NODE_ENV === "development" ? "http" : "https",
   },
