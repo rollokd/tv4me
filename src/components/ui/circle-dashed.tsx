@@ -48,7 +48,7 @@ const CircleDashedIcon = forwardRef<
         controls.start("animate");
       }
     },
-    [controls, onMouseEnter],
+    [controls, onMouseEnter]
   );
 
   const handleMouseLeave = useCallback(
@@ -59,7 +59,7 @@ const CircleDashedIcon = forwardRef<
         controls.start("normal");
       }
     },
-    [controls, onMouseLeave],
+    [controls, onMouseLeave]
   );
 
   return (

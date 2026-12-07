@@ -130,7 +130,11 @@ export default function SearchResults({
         </>
       ) : (
         <div className="col-span-2 justify-self-center self-center text-muted-foreground">
-          Try searching for something!
+          {normalizedQuery && showSearchQuery.isFetching
+            ? "Searching..."
+            : normalizedQuery
+              ? "No shows found."
+              : "Try searching for something!"}
         </div>
       )}
     </div>

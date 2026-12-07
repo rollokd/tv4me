@@ -13,7 +13,7 @@ export const Route = createFileRoute("/(app)/watch-list/")({
 
 function WatchListPage() {
   return (
-    <div className="p-6 max-w-lg mx-auto">
+    <div className="mx-auto w-full max-w-lg p-6">
       <Card>
         <CardHeader>
           <CardTitle>Watch list</CardTitle>
