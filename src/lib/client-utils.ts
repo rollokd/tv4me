@@ -15,11 +15,11 @@ export function usePrettyDate() {
   });
   return (date: string) => formatter.format(new Date(date));
 }
-// TMDB serves fixed widths; pick the smallest that covers 2x the rendered width.
-const TMDB_WIDTHS = [92, 154, 185, 342, 500, 780] as const;
+// Widths TMDB's image CDN serves for any image type.
+const TMDB_WIDTHS = [92, 154, 185, 300, 342, 500, 780, 1280] as const;
 
-export const imageLoader = ({ src, width }: { src: string; width?: number }) => {
-  const target = (width ?? 500) * 2;
-  const size = TMDB_WIDTHS.find((w) => w >= target);
+/** Smallest TMDB size at least `width` pixels wide (TmdbImage adds the 2x). */
+export const imageLoader = ({ src, width }: { src: string; width: number }) => {
+  const size = TMDB_WIDTHS.find((w) => w >= width);
   return `https://image.tmdb.org/t/p/${size ? `w${size}` : "original"}${src}`;
 };
