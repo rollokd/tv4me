@@ -2,7 +2,7 @@ import type { SeriesWithWatchedKeys } from "@/lib/library-service";
 import type { ShowStatus } from "@/lib/shows";
 import Image from "@/components/tmdb-image";
 import clsx from "clsx";
-import { imageLoader, prettyDate } from "@/lib/client-utils";
+import { imageLoader, usePrettyDate } from "@/lib/client-utils";
 import { useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -50,6 +50,7 @@ function ShowItem({
   currShow: number | null;
   epsLeft: number;
 }) {
+  const prettyDate = usePrettyDate();
   const itemClassName = clsx(
     "rounded-xl border border-border/60 bg-background/80 px-3 py-3 transition active:bg-accent/5 sm:rounded-2xl sm:px-4 sm:py-3.5 sm:hover:border-accent/40 sm:hover:bg-accent/5",
     currShow === show.id &&

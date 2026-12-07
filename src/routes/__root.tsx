@@ -8,11 +8,15 @@ import {
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { getPreferredLocale } from "@/lib/locale";
 import appCss from "@/styles/globals.css?url";
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
 }>()({
+  // Resolved once during SSR and hydrated, so server and client format alike.
+  loader: () => ({ locale: getPreferredLocale() }),
+  staleTime: Infinity,
   head: () => ({
     meta: [
       { charSet: "utf-8" },

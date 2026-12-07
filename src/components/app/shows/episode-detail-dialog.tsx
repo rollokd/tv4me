@@ -1,4 +1,4 @@
-import { imageLoader, prettyDate } from "@/lib/client-utils";
+import { imageLoader, usePrettyDate } from "@/lib/client-utils";
 import type { TmdbEpisode } from "@/queries/tmdb/show-details";
 import { tmdbEpisodeDetailQueryOptions } from "@/queries/tmdb/episode-detail";
 import { Badge } from "@/components/ui/badge";
@@ -65,6 +65,7 @@ export default function EpisodeDetailDialog({
   watchActionsDisabled: boolean;
   onWatchClick: (e: MouseEvent<HTMLButtonElement>) => void;
 }) {
+  const prettyDate = usePrettyDate();
   const season = listEpisode?.season_number ?? 0;
   const epNum = listEpisode?.episode_number ?? 0;
   const detailQuery = useQuery(
