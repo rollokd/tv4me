@@ -1,5 +1,6 @@
 import type { SeriesExtended } from "./definitions";
 import { getShow, getSeriesInfo } from "./api";
+import { mapWithConcurrency } from "./concurrency";
 import {
   deleteUserShow,
   getUserLibraryRows,
@@ -22,25 +23,6 @@ export function watchedKey(seasonNumber: number, episodeNumber: number) {
   return `${seasonNumber}:${episodeNumber}`;
 }
 
-async function mapWithConcurrency<T, R>(
-  items: T[],
-  concurrency: number,
-  mapper: (item: T) => Promise<R>,
-): Promise<R[]> {
-  const results: R[] = new Array(items.length);
-  let index = 0;
-
-  async function worker() {
-    while (index < items.length) {
-      const currentIndex = index++;
-      results[currentIndex] = await mapper(items[currentIndex]!);
-    }
-  }
-
-  const workerCount = Math.min(concurrency, items.length);
-  await Promise.all(Array.from({ length: workerCount }, () => worker()));
-  return results;
-}
 
 export async function getUserLibraryWithProgress(
   userId: string,
