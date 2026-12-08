@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/item";
 import { LoaderCircleIcon as AnimatedLoaderCircleIcon } from "@/components/ui/loader-circle";
 import { CalendarDaysIcon, TvIcon } from "lucide-react";
-import { prettyDate } from "@/lib/client-utils";
+import { usePrettyDate } from "@/lib/client-utils";
 
 type SeasonBlock = readonly [number, TmdbEpisode[]];
 
@@ -50,6 +50,7 @@ export default function EpisodeSeasonsAccordion({
   ) => void;
   watchActionsDisabled: boolean;
 }) {
+  const prettyDate = usePrettyDate();
   return (
     <Accordion
       type="multiple"

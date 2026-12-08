@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckCircleIcon, PlusCircleIcon } from "@heroicons/react/24/outline";
+import { TvIcon } from "lucide-react";
 import { addUserShow, removeUserShow } from "@/lib/actions";
 import { imageLoader } from "@/lib/client-utils";
 import Image from "@/components/tmdb-image";
@@ -54,7 +55,7 @@ export default function SearchResults({
               className="flex flex-row box-border items-center border-2 rounded-lg gap-4 p-2"
               key={result.id}
             >
-              {result.poster_path && (
+              {result.poster_path ? (
                 <Image
                   className="rounded-l-md"
                   loader={imageLoader}
@@ -63,6 +64,10 @@ export default function SearchResults({
                   src={result.poster_path}
                   alt={"Image of tv show: " + result.name}
                 />
+              ) : (
+                <div className="flex h-[150px] w-[100px] shrink-0 items-center justify-center rounded-l-md bg-muted">
+                  <TvIcon className="size-6 text-muted-foreground" />
+                </div>
               )}
               <div className="flex flex-col gap-4">
                 <span className="font-medium">{result.name}</span>
