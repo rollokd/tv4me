@@ -81,7 +81,7 @@ export default function EpisodePageView({ data }: { data: EpisodePage }) {
   const crew = crewPeople(episode.crew);
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
+    <div>
       <article className="mx-auto w-full max-w-3xl pb-28 md:px-4 md:pt-6">
         <div className="relative aspect-video w-full overflow-hidden bg-muted md:rounded-2xl">
           {heroPath ? (
@@ -258,7 +258,7 @@ function EpisodeStepper({
   return (
     <nav
       aria-label="Episodes"
-      className="pointer-events-none sticky bottom-4 z-30 flex justify-center px-4"
+      className="pointer-events-none sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 md:bottom-4 flex justify-center px-4"
     >
       <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-border/60 bg-background/90 p-1 shadow-lg backdrop-blur-xl">
         <StepLink showId={showId} target={previous} direction="previous" />

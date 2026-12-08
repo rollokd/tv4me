@@ -25,7 +25,7 @@ export default function ShowsShell({
 }) {
   return (
     <ShowsShellContext.Provider value={{ series }}>
-      <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+      {children}
     </ShowsShellContext.Provider>
   );
 }

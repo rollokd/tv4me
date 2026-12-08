@@ -108,7 +108,7 @@ function WatchlistPage() {
   };
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
+    <div>
       <div className="mx-auto w-full max-w-2xl px-4 pb-12 pt-6">
         <h1 className="text-2xl font-semibold tracking-tight">Watchlist</h1>
 

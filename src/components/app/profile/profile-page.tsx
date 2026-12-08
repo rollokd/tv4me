@@ -35,7 +35,7 @@ export default function ProfilePage({
   const initial = (stats.name || email).trim().charAt(0).toUpperCase();
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
+    <div>
       <div className="mx-auto w-full max-w-2xl space-y-8 px-4 pb-12 pt-6">
         <header className="flex items-center gap-4">
           <div
