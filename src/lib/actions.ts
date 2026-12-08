@@ -14,6 +14,8 @@ import {
   updateUserShowStatus,
 } from "./library-service";
 import { getUserWatchlist } from "./watchlist";
+import { getEpisodePageData } from "./episode-page";
+import { getUserProfileStats } from "./profile-stats";
 
 const showStatusSchema = z.enum(["active", "paused", "abandoned"]);
 const episodeTargetSchema = z.object({
@@ -53,6 +55,31 @@ export const getWatchlist = createServerFn({ method: "GET" }).handler(
   async () => {
     const session = await requireSession();
     return getUserWatchlist(session.user.id);
+  },
+);
+
+export const getEpisodePage = createServerFn({ method: "GET" })
+  .validator(
+    z.object({
+      showId: z.number().int().positive(),
+      seasonNumber: z.number().int().nonnegative(),
+      episodeNumber: z.number().int().positive(),
+    }),
+  )
+  .handler(async ({ data }) => {
+    const session = await requireSession();
+    return getEpisodePageData(
+      session.user.id,
+      data.showId,
+      data.seasonNumber,
+      data.episodeNumber,
+    );
+  });
+
+export const getProfileStats = createServerFn({ method: "GET" }).handler(
+  async () => {
+    const session = await requireSession();
+    return getUserProfileStats(session.user.id);
   },
 );
 

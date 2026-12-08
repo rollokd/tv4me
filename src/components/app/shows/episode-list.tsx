@@ -11,7 +11,7 @@ import {
 } from "@/queries/tmdb/show-details";
 import { useMemo, useState, useTransition } from "react";
 import Image from "@/components/tmdb-image";
-import { imageLoader } from "@/lib/client-utils";
+import { episodeCode, imageLoader } from "@/lib/client-utils";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,19 +23,18 @@ import {
   AlertDialogMedia,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import clsx from "clsx";
 import { CircleCheckIcon } from "@/components/ui/circle-check";
 import { LoaderCircleIcon as AnimatedLoaderCircleIcon } from "@/components/ui/loader-circle";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   ArrowLeftIcon,
   BanIcon,
+  ChevronRightIcon,
   CirclePauseIcon,
-  RotateCcwIcon,
+  PlayIcon,
   TvIcon,
 } from "lucide-react";
+import { showProgress } from "@/lib/tmdb-airing";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import EpisodeDetailDialog from "./episode-detail-dialog";
@@ -128,17 +127,29 @@ function EpisodeList({
           [
             seasonNumber,
             [...seasonEpisodes].sort(
-              (a, b) => b.episode_number - a.episode_number,
+              (a, b) => a.episode_number - b.episode_number,
             ),
           ] as const,
       )
-      .sort((a, b) => b[0] - a[0]);
+      .sort((a, b) => a[0] - b[0]);
   }, [filteredEpisodes]);
 
-  const defaultSeasonAccordionValue = useMemo(
-    () => (seasonsOrdered[0] ? [`season-${seasonsOrdered[0][0]}`] : []),
-    [seasonsOrdered],
-  );
+  // First aired episode you haven't watched, in viewing order.
+  const nextUp = useMemo(() => {
+    for (const [, episodes] of seasonsOrdered) {
+      for (const episode of episodes) {
+        if (new Date(episode.air_date).getTime() > now) return null;
+        if (!watchedSet.has(episodeKey(episodeTarget(episode)))) return episode;
+      }
+    }
+    return null;
+  }, [seasonsOrdered, watchedSet, now]);
+
+  // Open the season you're up to (or the latest one once you're caught up).
+  const defaultSeasonAccordionValue = useMemo(() => {
+    const season = nextUp?.season_number ?? seasonsOrdered.at(-1)?.[0];
+    return season !== undefined ? [`season-${season}`] : [];
+  }, [nextUp, seasonsOrdered]);
 
   const episodeDialogKey = episodeDetailTarget
     ? `${episodeDetailTarget.season_number}:${episodeDetailTarget.episode_number}`
@@ -283,289 +294,208 @@ function EpisodeList({
   }
 
   if (!currShow || !selectedSeries) {
-    return (
-      <Card className="h-full border-border/70 bg-card/85">
-        <CardContent className="flex h-full min-h-105 flex-col items-center justify-center gap-2 p-8 text-center text-muted-foreground">
-          <p className="text-xl font-medium tracking-[-0.03em]">
-            Select a show
-          </p>
-          <p className="max-w-sm text-sm leading-7">
-            Episode details, air dates, and quick progress actions will appear
-            here.
-          </p>
-        </CardContent>
-      </Card>
-    );
+    return null;
   }
 
-  if (episodeQuery.isLoading || episodeQuery.isFetching) {
-    return (
-      <Card className="h-full border-border/70 bg-card/85">
-        <CardContent className="flex h-full min-h-105 flex-col items-center justify-center gap-3 p-8 text-center text-muted-foreground">
-          <AnimatedLoaderCircleIcon className="animate-spin" size={24} />
-          <p className="text-sm uppercase tracking-[0.22em]">
-            Loading episodes
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (episodeQuery.error) {
-    return (
-      <Card className="h-full border-border/70 bg-card/85">
-        <CardContent className="flex h-full min-h-105 flex-col items-center justify-center gap-2 p-8 text-center text-destructive">
-          <p className="text-xl font-medium tracking-[-0.03em]">
-            Couldn&apos;t load episodes
-          </p>
-          <p className="max-w-sm text-sm leading-7">
-            {episodeQuery.error instanceof Error
-              ? episodeQuery.error.message
-              : "Failed to load episodes"}
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  const seasonsAccordion = (
-    <EpisodeSeasonsAccordion
-      seasonsOrdered={seasonsOrdered}
-      defaultSeasonValue={defaultSeasonAccordionValue}
-      watchedSet={watchedSet}
-      pendingWatchedSet={pendingWatchedSet}
-      focusEpisodeId={episodeDetailTarget?.id ?? null}
-      onEpisodeOpen={setEpisodeDetailTarget}
-      onWatchedClick={handleWatchedClick}
-      watchActionsDisabled={pendingWatchedKeys.length > 0}
-    />
-  );
+  const progress = showProgress({
+    ...selectedSeries,
+    watchedEpisodeKeys: watchedKeys,
+  });
+  const meta = [
+    selectedSeries.first_air_date?.slice(0, 4),
+    selectedSeries.status,
+    selectedSeries.genres
+      ?.slice(0, 2)
+      .map((g) => g.name)
+      .join(", "),
+  ].filter(Boolean);
 
   return (
     <>
-      <Card className="flex h-full min-h-0 flex-col gap-0 border-border/60 bg-card/90 pt-0 shadow-[0_20px_50px_-40px_color-mix(in_oklab,var(--color-accent)_22%,transparent)] sm:border-border/70 sm:shadow-[0_24px_70px_-50px_color-mix(in_oklab,var(--color-accent)_25%,transparent)]">
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:hidden">
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
-            <div className="space-y-4 px-4 pb-4 pt-3">
-              {showMobileBackButton ? (
-                <Button
-                  asChild
-                  variant="ghost"
-                  className="h-8 -translate-x-2 rounded-full px-2 text-sm text-muted-foreground hover:text-foreground"
-                >
-                  <Link to="/shows">
-                    <ArrowLeftIcon className="size-4" />
-                    Library
-                  </Link>
-                </Button>
-              ) : null}
-              <CardTitle className="text-center text-xl leading-tight tracking-[-0.03em]">
-                {selectedSeries.name}
-              </CardTitle>
-              <div className="flex flex-wrap items-center justify-center gap-1.5">
-                <Badge
-                  variant="secondary"
-                  className="rounded-full px-2.5 py-0.5 text-xs capitalize"
-                >
-                  {selectedSeries.libraryStatus}
-                </Badge>
-                <Badge
-                  variant="outline"
-                  className="rounded-full px-2.5 py-0.5 text-xs"
-                >
-                  {selectedSeries.status}
-                </Badge>
-              </div>
-              <div className="flex flex-wrap justify-center gap-1.5">
-                {selectedSeries.libraryStatus !== "active" ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="h-8 rounded-md"
-                    disabled={isStatusPending}
-                    onClick={() => handleStatusClick("active")}
-                  >
-                    <RotateCcwIcon className="size-3.5" />
-                    Resume
-                  </Button>
-                ) : null}
-                {selectedSeries.libraryStatus !== "paused" ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="h-8 rounded-md"
-                    disabled={isStatusPending}
-                    onClick={() => handleStatusClick("paused")}
-                  >
-                    <CirclePauseIcon className="size-3.5" />
-                    Pause
-                  </Button>
-                ) : null}
-                {selectedSeries.libraryStatus !== "abandoned" ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="h-8 rounded-md"
-                    disabled={isStatusPending}
-                    onClick={() => handleStatusClick("abandoned")}
-                  >
-                    <BanIcon className="size-3.5" />
-                    Abandon
-                  </Button>
-                ) : null}
-              </div>
-              <p className="text-pretty text-center text-sm leading-relaxed text-muted-foreground">
-                {selectedSeries.overview || "No show summary available."}
-              </p>
-            </div>
-
-            <div className="sticky top-0 z-20 flex items-center gap-3 border-y border-border/60 bg-card/95 px-4 py-2.5 backdrop-blur-md supports-backdrop-filter:bg-card/85 rounded-t-xl">
-              {selectedSeries.poster_path ? (
-                <div className="shrink-0 overflow-hidden rounded-lg border border-border/60 bg-muted/50">
-                  <Image
-                    loader={imageLoader}
-                    width={64}
-                    height={96}
-                    src={selectedSeries.poster_path}
-                    alt={selectedSeries.name}
-                    className="h-16 w-11 object-cover"
-                  />
-                </div>
-              ) : (
-                <div className="flex h-16 w-11 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-muted/50">
-                  <TvIcon className="size-5 text-muted-foreground" />
-                </div>
-              )}
-              <p className="min-w-0 flex-1 text-sm leading-snug text-muted-foreground">
-                <span className="font-medium text-foreground">
-                  {watchedKeys.length}
-                </span>{" "}
-                watched
-                <span className="text-border px-1.5">·</span>
-                <span className="font-medium text-foreground">
-                  {filteredEpisodes.length}
-                </span>{" "}
-                with air dates
-              </p>
-            </div>
-
-            <div className="px-4 pb-8 pt-3">
-              {filteredEpisodes.length ? (
-                seasonsAccordion
-              ) : (
-                <div className="flex min-h-50 items-center justify-center text-sm text-muted-foreground">
-                  No episodes loaded yet.
-                </div>
-              )}
-            </div>
-          </div>
+      <div className="pb-12">
+        <div className="relative aspect-video max-h-[50vh] w-full overflow-hidden bg-muted md:aspect-[21/9]">
+          {selectedSeries.backdrop_path ? (
+            <Image
+              loader={imageLoader}
+              src={selectedSeries.backdrop_path}
+              alt=""
+              width={1280}
+              height={720}
+              priority
+              className="size-full object-cover"
+            />
+          ) : null}
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
+          {showMobileBackButton ? (
+            <Link
+              to="/shows"
+              className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-background/75 px-3 py-1.5 text-sm font-medium backdrop-blur-md transition hover:bg-background md:left-6 md:top-5"
+            >
+              <ArrowLeftIcon className="size-4" />
+              Library
+            </Link>
+          ) : null}
         </div>
 
-        <div className="hidden min-h-0 flex-1 flex-col md:flex">
-          <CardHeader className="gap-4 border-b border-border/70 px-6 pb-5 pt-6">
-            <div className="flex items-start gap-4">
-              {selectedSeries.poster_path ? (
-                <div className="shrink-0 overflow-hidden rounded-2xl border border-border/70 bg-muted/60">
-                  <Image
-                    loader={imageLoader}
-                    width={96}
-                    height={144}
-                    src={selectedSeries.poster_path}
-                    alt={selectedSeries.name}
-                    className="h-28 w-20 object-cover"
-                  />
-                </div>
-              ) : (
-                <div className="flex h-28 w-20 shrink-0 items-center justify-center rounded-2xl border border-border/70 bg-muted/60">
-                  <TvIcon className="size-5 text-muted-foreground" />
-                </div>
-              )}
-              <div className="min-w-0 space-y-3">
-                <CardTitle className="text-2xl tracking-[-0.03em]">
-                  {selectedSeries.name}
-                </CardTitle>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge
-                    variant="secondary"
-                    className="rounded-full px-2.5 py-0.5 text-xs capitalize"
-                  >
-                    {selectedSeries.libraryStatus}
-                  </Badge>
-                  <Badge
-                    variant="outline"
-                    className="rounded-full px-2.5 py-0.5 text-xs"
-                  >
-                    {selectedSeries.status}
-                  </Badge>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {watchedKeys.length} watched
-                  <span className="text-border px-2">·</span>
-                  {filteredEpisodes.length} with air dates
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {selectedSeries.libraryStatus !== "active" ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="h-8 rounded-md"
-                      disabled={isStatusPending}
-                      onClick={() => handleStatusClick("active")}
-                    >
-                      <RotateCcwIcon className="size-3.5" />
-                      Resume
-                    </Button>
-                  ) : null}
-                  {selectedSeries.libraryStatus !== "paused" ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="h-8 rounded-md"
-                      disabled={isStatusPending}
-                      onClick={() => handleStatusClick("paused")}
-                    >
-                      <CirclePauseIcon className="size-3.5" />
-                      Pause
-                    </Button>
-                  ) : null}
-                  {selectedSeries.libraryStatus !== "abandoned" ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="h-8 rounded-md"
-                      disabled={isStatusPending}
-                      onClick={() => handleStatusClick("abandoned")}
-                    >
-                      <BanIcon className="size-3.5" />
-                      Abandon
-                    </Button>
-                  ) : null}
-                </div>
-                <p className="text-pretty text-sm leading-7 text-muted-foreground">
-                  {selectedSeries.overview || "No show summary available."}
-                </p>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="min-h-0 flex-1 overflow-hidden px-6 pt-6">
-            {filteredEpisodes.length ? (
-              <ScrollArea className="h-full pr-3">
-                {seasonsAccordion}
-              </ScrollArea>
+        <div className="relative mx-auto -mt-20 w-full max-w-3xl space-y-6 px-4 md:-mt-28">
+          <header className="flex items-end gap-4">
+            {selectedSeries.poster_path ? (
+              <Image
+                loader={imageLoader}
+                width={112}
+                height={168}
+                src={selectedSeries.poster_path}
+                alt=""
+                className="h-36 w-24 shrink-0 rounded-xl object-cover shadow-xl ring-1 ring-border/60 md:h-42 md:w-28"
+              />
             ) : (
-              <div className="flex min-h-60 items-center justify-center text-sm text-muted-foreground">
-                No episodes loaded yet.
+              <div className="flex h-36 w-24 shrink-0 items-center justify-center rounded-xl bg-muted shadow-xl md:h-42 md:w-28">
+                <TvIcon className="size-6 text-muted-foreground" />
               </div>
             )}
-          </CardContent>
+            <div className="min-w-0 space-y-1 pb-1">
+              <h1 className="text-balance text-2xl font-semibold leading-tight tracking-tight md:text-3xl">
+                {selectedSeries.name}
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                {meta.join(" · ")}
+              </p>
+            </div>
+          </header>
+
+          {progress.aired > 0 ? (
+            <div className="space-y-2">
+              <div
+                className="h-1.5 overflow-hidden rounded-full bg-muted"
+                role="progressbar"
+                aria-valuenow={progress.percent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={`${selectedSeries.name} progress`}
+              >
+                <div
+                  className="h-full rounded-full bg-accent"
+                  style={{ width: `${progress.percent}%` }}
+                />
+              </div>
+              <p className="text-sm text-muted-foreground">
+                <span className="font-medium tabular-nums text-foreground">
+                  {progress.watched}
+                </span>{" "}
+                of <span className="tabular-nums">{progress.aired}</span>{" "}
+                episodes watched
+                {progress.left > 0 ? (
+                  <>
+                    {" "}
+                    · <span className="tabular-nums">{progress.left}</span>{" "}
+                    left
+                  </>
+                ) : null}
+              </p>
+            </div>
+          ) : null}
+
+          <div
+            role="radiogroup"
+            aria-label="Library status"
+            className="grid grid-cols-3 gap-1 rounded-2xl bg-muted/60 p-1"
+          >
+            {(
+              [
+                ["active", "Watching", PlayIcon],
+                ["paused", "Paused", CirclePauseIcon],
+                ["abandoned", "Abandoned", BanIcon],
+              ] as const
+            ).map(([status, label, Icon]) => {
+              const selected = selectedSeries.libraryStatus === status;
+              return (
+                <button
+                  key={status}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  disabled={isStatusPending}
+                  onClick={() => !selected && handleStatusClick(status)}
+                  className={clsx(
+                    "flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-sm font-medium transition disabled:opacity-60",
+                    selected
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <Icon className="size-4" />
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+
+          {nextUp ? (
+            <Link
+              to="/episodes/$showId/$season/$episode"
+              params={{
+                showId: String(currShow),
+                season: String(nextUp.season_number),
+                episode: String(nextUp.episode_number),
+              }}
+              className="flex items-center gap-3 rounded-2xl bg-accent/10 p-3 transition hover:bg-accent/15"
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-background">
+                <PlayIcon className="size-4" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-medium text-accent">
+                  {progress.watched === 0 ? "Start watching" : "Up next"} ·{" "}
+                  {episodeCode(nextUp.season_number, nextUp.episode_number)}
+                </span>
+                <span className="block truncate font-medium">
+                  {nextUp.name}
+                </span>
+              </span>
+              <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
+            </Link>
+          ) : null}
+
+          {selectedSeries.overview ? (
+            <p className="text-pretty leading-relaxed text-muted-foreground">
+              {selectedSeries.overview}
+            </p>
+          ) : null}
+
+          <section className="space-y-3">
+            <h2 className="text-sm font-semibold">Episodes</h2>
+            {episodeQuery.isLoading ? (
+              <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
+                <AnimatedLoaderCircleIcon className="animate-spin" size={20} />
+                Loading episodes
+              </div>
+            ) : episodeQuery.error ? (
+              <p className="py-12 text-center text-sm text-destructive">
+                Couldn&apos;t load episodes.{" "}
+                {episodeQuery.error instanceof Error
+                  ? episodeQuery.error.message
+                  : null}
+              </p>
+            ) : filteredEpisodes.length ? (
+              <EpisodeSeasonsAccordion
+                key={defaultSeasonAccordionValue.join()}
+                seasonsOrdered={seasonsOrdered}
+                defaultSeasonValue={defaultSeasonAccordionValue}
+                watchedSet={watchedSet}
+                pendingWatchedSet={pendingWatchedSet}
+                focusEpisodeId={episodeDetailTarget?.id ?? null}
+                onEpisodeOpen={setEpisodeDetailTarget}
+                onWatchedClick={handleWatchedClick}
+                watchActionsDisabled={pendingWatchedKeys.length > 0}
+              />
+            ) : (
+              <p className="py-12 text-center text-sm text-muted-foreground">
+                No episodes announced yet.
+              </p>
+            )}
+          </section>
         </div>
-      </Card>
+      </div>
 
       <EpisodeDetailDialog
         open={episodeDetailTarget !== null}

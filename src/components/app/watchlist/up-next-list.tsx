@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckIcon, Loader2Icon, SparklesIcon, TvIcon } from "lucide-react";
@@ -9,52 +8,21 @@ import { updateWatchedEp } from "@/lib/actions";
 import { episodeCode, imageLoader } from "@/lib/client-utils";
 import type { UpNextItem } from "@/lib/watchlist";
 import { watchlistKeys } from "@/queries/users/watchlist";
-import EpisodeDetailDialog from "@/components/app/shows/episode-detail-dialog";
 
 export default function UpNextList({ items }: { items: UpNextItem[] }) {
-  const [openItem, setOpenItem] = useState<UpNextItem | null>(null);
   const markWatched = useMarkWatched();
 
   return (
-    <>
-      <ul className="divide-y divide-border/60">
-        {items.map((item) => (
-          <UpNextRow
-            key={item.showId}
-            item={item}
-            pending={markWatched.isPendingFor(item.showId)}
-            onOpen={() => setOpenItem(item)}
-            onWatched={() => markWatched.mutate(item)}
-          />
-        ))}
-      </ul>
-
-      <EpisodeDetailDialog
-        open={openItem !== null}
-        onOpenChange={(open) => !open && setOpenItem(null)}
-        showId={openItem?.showId ?? 0}
-        listEpisode={
-          openItem
-            ? {
-                id: 0,
-                name: openItem.next.name ?? "",
-                overview: "",
-                air_date: openItem.next.airDate ?? "",
-                season_number: openItem.next.seasonNumber,
-                episode_number: openItem.next.episodeNumber,
-              }
-            : null
-        }
-        isWatched={false}
-        unaired={false}
-        isPending={openItem ? markWatched.isPendingFor(openItem.showId) : false}
-        watchActionsDisabled={false}
-        onWatchClick={() => {
-          if (!openItem) return;
-          markWatched.mutate(openItem, { onSuccess: () => setOpenItem(null) });
-        }}
-      />
-    </>
+    <ul className="divide-y divide-border/60">
+      {items.map((item) => (
+        <UpNextRow
+          key={item.showId}
+          item={item}
+          pending={markWatched.isPendingFor(item.showId)}
+          onWatched={() => markWatched.mutate(item)}
+        />
+      ))}
+    </ul>
   );
 }
 
@@ -89,12 +57,10 @@ function useMarkWatched() {
 function UpNextRow({
   item,
   pending,
-  onOpen,
   onWatched,
 }: {
   item: UpNextItem;
   pending: boolean;
-  onOpen: () => void;
   onWatched: () => void;
 }) {
   const percent =
@@ -153,9 +119,13 @@ function UpNextRow({
       </Link>
 
       <div className="mt-3 flex items-center gap-3">
-        <button
-          type="button"
-          onClick={onOpen}
+        <Link
+          to="/episodes/$showId/$season/$episode"
+          params={{
+            showId: String(item.showId),
+            season: String(item.next.seasonNumber),
+            episode: String(item.next.episodeNumber),
+          }}
           className="flex min-w-0 flex-1 items-center gap-3 rounded-xl text-left transition hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring"
         >
           <div className="aspect-video w-32 shrink-0 overflow-hidden rounded-xl bg-muted sm:w-40">
@@ -196,7 +166,7 @@ function UpNextRow({
               </p>
             ) : null}
           </div>
-        </button>
+        </Link>
 
         <button
           type="button"

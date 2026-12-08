@@ -1,12 +1,11 @@
 import { getTvEpisode } from "./api";
 import { mapWithConcurrency } from "./concurrency";
-import type { SeriesExtended } from "./definitions";
 import {
   getUserLibraryWithProgress,
   type SeriesWithWatchedKeys,
 } from "./library-service";
 import { getLastWatchedAtByShow, watchedKey } from "./shows";
-import { isTmdbSeriesConcluded } from "./tmdb-airing";
+import { airedEpisodes, type EpisodeRef } from "./tmdb-airing";
 import { tmdbEpisodeDetailSchema } from "./tmdb-episode";
 
 const EPISODE_CONCURRENCY = 4;
@@ -47,32 +46,6 @@ export type Watchlist = {
   upNext: UpNextItem[];
   upcoming: UpcomingItem[];
 };
-
-type EpisodeRef = { season: number; episode: number };
-
-/** Regular-season episode slots that have aired, in viewing order. */
-function airedEpisodes(show: SeriesExtended): EpisodeRef[] {
-  const concluded = isTmdbSeriesConcluded(show.status);
-  const last = show.last_episode_to_air;
-  if (!concluded && !last) return [];
-
-  const result: EpisodeRef[] = [];
-  const seasons = (show.seasons ?? [])
-    .filter((s) => s.season_number > 0)
-    .sort((a, b) => a.season_number - b.season_number);
-
-  for (const season of seasons) {
-    if (!concluded && last && season.season_number > last.season_number) break;
-    const count =
-      !concluded && last && season.season_number === last.season_number
-        ? last.episode_number
-        : (season.episode_count ?? 0);
-    for (let e = 1; e <= count; e++) {
-      result.push({ season: season.season_number, episode: e });
-    }
-  }
-  return result;
-}
 
 async function episodeDetails(
   showId: number,

@@ -69,8 +69,12 @@ export default function UpcomingList({ items }: { items: UpcomingItem[] }) {
                     {day.items.map((item) => (
                       <li key={item.showId}>
                         <Link
-                          to="/shows/$id"
-                          params={{ id: String(item.showId) }}
+                          to="/episodes/$showId/$season/$episode"
+                          params={{
+                            showId: String(item.showId),
+                            season: String(item.episode.seasonNumber),
+                            episode: String(item.episode.episodeNumber),
+                          }}
                           className="flex items-center gap-3 rounded-2xl bg-muted/60 p-3 transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
                         >
                           {item.posterPath ? (

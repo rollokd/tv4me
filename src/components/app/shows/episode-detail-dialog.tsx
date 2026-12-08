@@ -13,7 +13,13 @@ import {
 import { LoaderCircleIcon as AnimatedLoaderCircleIcon } from "@/components/ui/loader-circle";
 import { CircleCheckIcon } from "@/components/ui/circle-check";
 import { CircleDashedIcon } from "@/components/ui/circle-dashed";
-import { CalendarDaysIcon, ClockIcon, StarIcon } from "lucide-react";
+import {
+  CalendarDaysIcon,
+  ClockIcon,
+  ExpandIcon,
+  StarIcon,
+} from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import Image from "@/components/tmdb-image";
 import type { MouseEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -226,6 +232,21 @@ export default function EpisodeDetailDialog({
           </div>
 
           <div className="sticky bottom-0 flex gap-2 border-t border-border/60 bg-background/95 p-4 backdrop-blur-sm sm:p-5">
+            {listEpisode ? (
+              <Button asChild variant="outline" className="gap-2">
+                <Link
+                  to="/episodes/$showId/$season/$episode"
+                  params={{
+                    showId: String(showId),
+                    season: String(season),
+                    episode: String(epNum),
+                  }}
+                >
+                  <ExpandIcon className="size-4" />
+                  Open page
+                </Link>
+              </Button>
+            ) : null}
             <Button
               type="button"
               variant={isWatched ? "secondary" : "default"}

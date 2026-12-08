@@ -11,17 +11,9 @@ import {
 import clsx from "clsx";
 import { Button } from "@/components/ui/button";
 import { ModeToggle } from "@/components/theme-toggle";
-import SignOutButton from "@/components/sign-out-button";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
 import ShowCommandDialog from "./show-command-dialog";
 
-type Section = "watchlist" | "upcoming" | "library";
+type Section = "watchlist" | "upcoming" | "library" | "profile";
 
 function useActiveSection(): Section | null {
   const { pathname, tab } = useRouterState({
@@ -33,13 +25,13 @@ function useActiveSection(): Section | null {
   if (pathname.startsWith("/watch-list"))
     return tab === "upcoming" ? "upcoming" : "watchlist";
   if (pathname.startsWith("/shows")) return "library";
+  if (pathname.startsWith("/profile")) return "profile";
   return null;
 }
 
 function NavBar({ userId }: { userId: string }) {
   const active = useActiveSection();
   const [commandOpen, setCommandOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
 
   // ⌘K / Ctrl+K opens search from anywhere.
   useEffect(() => {
@@ -94,9 +86,19 @@ function NavBar({ userId }: { userId: string }) {
 
           <div className="hidden items-center gap-2 md:flex">
             <ModeToggle />
-            <SignOutButton variant="ghost" className="rounded-full">
-              Sign out
-            </SignOutButton>
+            <Link
+              to="/profile"
+              aria-label="Profile"
+              aria-current={active === "profile" ? "page" : undefined}
+              className={clsx(
+                "flex size-9 items-center justify-center rounded-full transition",
+                active === "profile"
+                  ? "bg-accent text-background"
+                  : "bg-muted text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <UserIcon className="size-4" />
+            </Link>
           </div>
         </div>
       </header>
@@ -127,36 +129,14 @@ function NavBar({ userId }: { userId: string }) {
             icon={LibraryIcon}
             active={active === "library"}
           />
-          <li>
-            <button
-              type="button"
-              onClick={() => setAccountOpen(true)}
-              className="flex w-full flex-col items-center gap-1 py-2.5 text-[11px] text-muted-foreground"
-            >
-              <UserIcon className="size-5" />
-              Account
-            </button>
-          </li>
+          <TabItem
+            to="/profile"
+            label="Profile"
+            icon={UserIcon}
+            active={active === "profile"}
+          />
         </ul>
       </nav>
-
-      <Sheet open={accountOpen} onOpenChange={setAccountOpen}>
-        <SheetContent side="bottom" className="rounded-t-2xl pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-          <SheetHeader>
-            <SheetTitle>Account</SheetTitle>
-            <SheetDescription>Appearance and sign out.</SheetDescription>
-          </SheetHeader>
-          <div className="flex items-center justify-between px-4">
-            <span className="text-sm">Theme</span>
-            <ModeToggle />
-          </div>
-          <div className="px-4">
-            <SignOutButton variant="outline" className="w-full rounded-full">
-              Sign out
-            </SignOutButton>
-          </div>
-        </SheetContent>
-      </Sheet>
 
       <ShowCommandDialog
         userId={userId}
@@ -203,7 +183,7 @@ function TabItem({
   icon: Icon,
   active,
 }: {
-  to: "/watch-list" | "/shows";
+  to: "/watch-list" | "/shows" | "/profile";
   search?: { tab: "up-next" | "upcoming" };
   label: string;
   icon: typeof TvIcon;

@@ -3,12 +3,14 @@ import { z } from "zod";
 const guestStarSchema = z.object({
   name: z.string().optional(),
   character: z.string().nullable().optional(),
+  profile_path: z.string().nullable().optional(),
 });
 
 const crewMemberSchema = z.object({
   name: z.string().optional(),
   job: z.string().optional(),
   department: z.string().optional(),
+  profile_path: z.string().nullable().optional(),
 });
 
 export const tmdbEpisodeDetailSchema = z.object({
