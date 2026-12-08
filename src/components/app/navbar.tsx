@@ -11,6 +11,7 @@ import {
 import clsx from "clsx";
 import { Button } from "@/components/ui/button";
 import { ModeToggle } from "@/components/theme-toggle";
+import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 import ShowCommandDialog from "./show-command-dialog";
 
 type Section = "watchlist" | "upcoming" | "library" | "profile";
@@ -31,6 +32,7 @@ function useActiveSection(): Section | null {
 
 function NavBar({ userId }: { userId: string }) {
   const active = useActiveSection();
+  const tabBarHidden = useHideOnScroll();
   const [commandOpen, setCommandOpen] = useState(false);
 
   // ⌘K / Ctrl+K opens search from anywhere.
@@ -103,10 +105,16 @@ function NavBar({ userId }: { userId: string }) {
         </div>
       </header>
 
-      {/* Bottom tab bar on mobile, like a native app. */}
+      {/* Bottom tab bar on mobile, like a native app. It slides away while
+          scrolling down: iOS Safari won't collapse its own toolbar while a
+          fixed bar sits at the bottom edge. `invisible` takes it out of
+          Safari's view once the slide ends. */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+        className={clsx(
+          "fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl transition-[translate,visibility] duration-200 ease-out md:hidden",
+          tabBarHidden && "invisible translate-y-full",
+        )}
       >
         <ul className="grid grid-cols-4">
           <TabItem
