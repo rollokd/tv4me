@@ -258,8 +258,7 @@ function EpisodeStepper({
   return (
     <nav
       aria-label="Episodes"
-      // Drops down when the mobile tab bar slides away (see useHideOnScroll).
-      className="pointer-events-none sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 flex justify-center px-4 transition-[bottom] duration-200 ease-out max-md:in-data-[tabbar=hidden]:bottom-[calc(1rem+env(safe-area-inset-bottom))] md:bottom-4"
+      className="pointer-events-none sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 md:bottom-4 flex justify-center px-4"
     >
       <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-border/60 bg-background/90 p-1 shadow-lg backdrop-blur-xl">
         <StepLink showId={showId} target={previous} direction="previous" />
