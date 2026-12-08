@@ -53,7 +53,7 @@ export function SignupForm({
           },
           onSuccess: async () => {
             await router.invalidate();
-            await navigate({ to: "/shows" });
+            await navigate({ to: "/watch-list", search: { tab: "up-next" } });
           },
           onError: (ctx) => {
             // display the error message

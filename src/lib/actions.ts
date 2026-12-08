@@ -13,6 +13,7 @@ import {
   toggleEpisodeWatched,
   updateUserShowStatus,
 } from "./library-service";
+import { getUserWatchlist } from "./watchlist";
 
 const showStatusSchema = z.enum(["active", "paused", "abandoned"]);
 const episodeTargetSchema = z.object({
@@ -45,6 +46,13 @@ export const getLibrary = createServerFn({ method: "GET" }).handler(
   async () => {
     const session = await requireSession();
     return getUserLibraryWithProgress(session.user.id);
+  },
+);
+
+export const getWatchlist = createServerFn({ method: "GET" }).handler(
+  async () => {
+    const session = await requireSession();
+    return getUserWatchlist(session.user.id);
   },
 );
 

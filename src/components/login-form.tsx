@@ -38,7 +38,7 @@ export function LoginForm({
           onRequest: () => setLoading(true),
           onSuccess: async () => {
             await router.invalidate();
-            await navigate({ to: "/shows" });
+            await navigate({ to: "/watch-list", search: { tab: "up-next" } });
           },
         },
       );

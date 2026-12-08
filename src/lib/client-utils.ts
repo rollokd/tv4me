@@ -7,8 +7,13 @@ const rootRoute = getRouteApi("__root__");
  * comes from the root loader so SSR and the browser agree, and the time zone
  * is UTC because TMDB dates have no time and parse as UTC midnight.
  */
+/** The viewer's locale, resolved once during SSR (see the root loader). */
+export function useLocale() {
+  return rootRoute.useLoaderData().locale;
+}
+
 export function usePrettyDate() {
-  const { locale } = rootRoute.useLoaderData();
+  const locale = useLocale();
   const formatter = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeZone: "UTC",
@@ -23,3 +28,8 @@ export const imageLoader = ({ src, width }: { src: string; width: number }) => {
   const size = TMDB_WIDTHS.find((w) => w >= width);
   return `https://image.tmdb.org/t/p/${size ? `w${size}` : "original"}${src}`;
 };
+
+/** "S02 E08" */
+export function episodeCode(season: number, episode: number) {
+  return `S${String(season).padStart(2, "0")} E${String(episode).padStart(2, "0")}`;
+}

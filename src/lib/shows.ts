@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, max } from "drizzle-orm";
 import { db } from "../db";
 import { episodeWatches, shows } from "./schema/shows-schema";
 
@@ -91,6 +91,27 @@ export async function getWatchedEpisodesForShow(
         eq(episodeWatches.watchthrough, watchthrough),
       ),
     );
+}
+
+/** Most recent watch per show, for ordering the watchlist by activity. */
+export async function getLastWatchedAtByShow(
+  userId: string,
+  watchthrough = 0,
+) {
+  const rows = await db
+    .select({
+      tmdbTvId: episodeWatches.tmdbTvId,
+      lastWatchedAt: max(episodeWatches.watchedAt),
+    })
+    .from(episodeWatches)
+    .where(
+      and(
+        eq(episodeWatches.userId, userId),
+        eq(episodeWatches.watchthrough, watchthrough),
+      ),
+    )
+    .groupBy(episodeWatches.tmdbTvId);
+  return new Map(rows.map((r) => [r.tmdbTvId, r.lastWatchedAt]));
 }
 
 export function watchedKey(season: number, episode: number) {
