@@ -2,16 +2,16 @@ import { getRouteApi } from "@tanstack/react-router";
 
 const rootRoute = getRouteApi("__root__");
 
-/**
- * Formats TMDB air dates ("2026-12-07") in the viewer's locale. The locale
- * comes from the root loader so SSR and the browser agree, and the time zone
- * is UTC because TMDB dates have no time and parse as UTC midnight.
- */
 /** The viewer's locale, resolved once during SSR (see the root loader). */
 export function useLocale() {
   return rootRoute.useLoaderData().locale;
 }
 
+/**
+ * Formats TMDB air dates ("2026-12-07") in the viewer's locale. The locale
+ * comes from the root loader so SSR and the browser agree, and the time zone
+ * is UTC because TMDB dates have no time and parse as UTC midnight.
+ */
 export function usePrettyDate() {
   const locale = useLocale();
   const formatter = new Intl.DateTimeFormat(locale, {
@@ -20,6 +20,7 @@ export function usePrettyDate() {
   });
   return (date: string) => formatter.format(new Date(date));
 }
+
 // Widths TMDB's image CDN serves for any image type.
 const TMDB_WIDTHS = [92, 154, 185, 300, 342, 500, 780, 1280] as const;
 
