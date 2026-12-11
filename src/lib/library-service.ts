@@ -9,7 +9,7 @@ import {
   insertUserShow,
   markEpisodesWatched,
   type ShowStatus,
-  toggleEpisodeWatched,
+  unmarkEpisodeWatched,
   updateUserShowStatus,
 } from "./shows";
 
@@ -99,6 +99,6 @@ export {
   getUserWatchedEpisodesByShow,
   insertUserShow,
   markEpisodesWatched,
-  toggleEpisodeWatched,
+  unmarkEpisodeWatched,
   updateUserShowStatus,
 };

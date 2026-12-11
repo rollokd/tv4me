@@ -16,7 +16,7 @@ import { toast } from "sonner";
 import clsx from "clsx";
 import Image from "@/components/tmdb-image";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { updateWatchedEp } from "@/lib/actions";
+import { setEpisodeWatched } from "@/lib/actions";
 import { episodeCode, imageLoader, usePrettyDate } from "@/lib/client-utils";
 import type { EpisodeNeighbour, EpisodePage } from "@/lib/episode-page";
 import { episodePageKeys } from "@/queries/tmdb/episode-page";
@@ -315,11 +315,12 @@ function useToggleWatched(data: EpisodePage) {
   const navigate = useNavigate();
   return useMutation({
     mutationFn: () =>
-      updateWatchedEp({
+      setEpisodeWatched({
         data: {
           showId: data.show.id,
           seasonNumber: data.episode.season_number,
           episodeNumber: data.episode.episode_number,
+          watched: !data.watched,
         },
       }),
     onSuccess: async () => {

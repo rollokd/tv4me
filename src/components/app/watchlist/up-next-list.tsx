@@ -4,7 +4,7 @@ import { CheckIcon, Loader2Icon, SparklesIcon, TvIcon } from "lucide-react";
 import { toast } from "sonner";
 import clsx from "clsx";
 import Image from "@/components/tmdb-image";
-import { updateWatchedEp } from "@/lib/actions";
+import { setEpisodeWatched } from "@/lib/actions";
 import { episodeCode, imageLoader } from "@/lib/client-utils";
 import type { UpNextItem } from "@/lib/watchlist";
 import { watchlistKeys } from "@/queries/users/watchlist";
@@ -33,11 +33,12 @@ function useMarkWatched() {
   const router = useRouter();
   const mutation = useMutation({
     mutationFn: (item: UpNextItem) =>
-      updateWatchedEp({
+      setEpisodeWatched({
         data: {
           showId: item.showId,
           seasonNumber: item.next.seasonNumber,
           episodeNumber: item.next.episodeNumber,
+          watched: true,
         },
       }),
     onSuccess: async () => {

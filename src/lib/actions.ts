@@ -10,7 +10,7 @@ import {
   getUserLibraryWithProgress,
   insertUserShow,
   markEpisodesWatched,
-  toggleEpisodeWatched,
+  unmarkEpisodeWatched,
   updateUserShowStatus,
 } from "./library-service";
 import { getUserWatchlist } from "./watchlist";
@@ -119,24 +119,38 @@ export const getEpisodeDetails = createServerFn({ method: "GET" })
     );
   });
 
-export const updateWatchedEp = createServerFn({ method: "POST" })
+/**
+ * Sets one episode's watched state. It says what the state should be rather
+ * than flipping it, so a tap on an out-of-date screen can't undo a watch.
+ */
+export const setEpisodeWatched = createServerFn({ method: "POST" })
   .validator(
     z.object({
       showId: z.number().int().positive(),
       seasonNumber: z.number().int().nonnegative(),
       episodeNumber: z.number().int().positive(),
+      watched: z.boolean(),
       watchthrough: z.number().int().nonnegative().default(0),
     }),
   )
   .handler(async ({ data }) => {
     const session = await requireSession();
-    await toggleEpisodeWatched(
-      session.user.id,
-      data.showId,
-      data.seasonNumber,
-      data.episodeNumber,
-      data.watchthrough,
-    );
+    if (data.watched) {
+      await markEpisodesWatched(
+        session.user.id,
+        data.showId,
+        [{ seasonNumber: data.seasonNumber, episodeNumber: data.episodeNumber }],
+        data.watchthrough,
+      );
+    } else {
+      await unmarkEpisodeWatched(
+        session.user.id,
+        data.showId,
+        data.seasonNumber,
+        data.episodeNumber,
+        data.watchthrough,
+      );
+    }
     return "successful" as const;
   });
 

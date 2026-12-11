@@ -1,7 +1,7 @@
 import {
   markWatchedEpisodes,
   setUserShowStatus,
-  updateWatchedEp,
+  setEpisodeWatched,
 } from "@/lib/actions";
 import type { SeriesWithWatchedKeys } from "@/lib/library-service";
 import type { EpisodeWatchTarget, ShowStatus } from "@/lib/shows";
@@ -210,11 +210,12 @@ function EpisodeList({
     }));
 
     try {
-      await updateWatchedEp({
+      await setEpisodeWatched({
         data: {
           showId: currShow,
           seasonNumber: target.seasonNumber,
           episodeNumber: target.episodeNumber,
+          watched: false,
           watchthrough: 0,
         },
       });
