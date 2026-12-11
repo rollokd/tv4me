@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+.claude/browser-auth.json
 
 # production
 /build
