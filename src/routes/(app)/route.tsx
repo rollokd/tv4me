@@ -14,9 +14,12 @@ export const Route = createFileRoute("/(app)")({
 function AppLayout() {
   const { session } = Route.useRouteContext();
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-background">
+    // The document scrolls (not an inner box), so iOS Safari can collapse its
+    // toolbars and the router can reset scroll on navigation.
+    <div className="flex min-h-dvh flex-col bg-background">
       <NavBar userId={session.user.id} />
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      {/* Bottom padding clears the mobile tab bar. */}
+      <div className="flex flex-1 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
         <Outlet />
       </div>
     </div>

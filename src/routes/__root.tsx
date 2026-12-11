@@ -5,6 +5,7 @@ import {
   Scripts,
   createRootRouteWithContext,
 } from "@tanstack/react-router";
+import { ThemeColorSync } from "@/components/theme-color-sync";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -38,9 +39,23 @@ export const Route = createRootRouteWithContext<{
 
 function RootDocument() {
   return (
-    <html lang="en" suppressHydrationWarning>
+    // The background sits on <html> too: Safari tints its status bar and
+    // toolbars from the root canvas, which must follow the .dark class.
+    <html lang="en" className="bg-background" suppressHydrationWarning>
       <head>
         <HeadContent />
+        {/* Written here, not in head(), which keeps only one tag per name.
+            Follows the OS until the app's own theme is known (ThemeColorSync). */}
+        <meta
+          name="theme-color"
+          media="(prefers-color-scheme: light)"
+          content="#ffffff"
+        />
+        <meta
+          name="theme-color"
+          media="(prefers-color-scheme: dark)"
+          content="#0a0a0a"
+        />
       </head>
       <body className="min-h-screen font-sans antialiased">
         <TooltipProvider>
@@ -50,6 +65,7 @@ function RootDocument() {
             enableSystem
             disableTransitionOnChange
           >
+            <ThemeColorSync />
             <Outlet />
             <Toaster />
           </ThemeProvider>

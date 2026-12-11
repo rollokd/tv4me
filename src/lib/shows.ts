@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, max } from "drizzle-orm";
 import { db } from "../db";
 import { episodeWatches, shows } from "./schema/shows-schema";
 
@@ -93,20 +93,41 @@ export async function getWatchedEpisodesForShow(
     );
 }
 
+/** Most recent watch per show, for ordering the watchlist by activity. */
+export async function getLastWatchedAtByShow(
+  userId: string,
+  watchthrough = 0,
+) {
+  const rows = await db
+    .select({
+      tmdbTvId: episodeWatches.tmdbTvId,
+      lastWatchedAt: max(episodeWatches.watchedAt),
+    })
+    .from(episodeWatches)
+    .where(
+      and(
+        eq(episodeWatches.userId, userId),
+        eq(episodeWatches.watchthrough, watchthrough),
+      ),
+    )
+    .groupBy(episodeWatches.tmdbTvId);
+  return new Map(rows.map((r) => [r.tmdbTvId, r.lastWatchedAt]));
+}
+
 export function watchedKey(season: number, episode: number) {
   return `${season}:${episode}`;
 }
 
-export async function toggleEpisodeWatched(
+/** Removes a watch. Safe to repeat: unmarking an unwatched episode is a no-op. */
+export async function unmarkEpisodeWatched(
   userId: string,
   tmdbTvId: number,
   seasonNumber: number,
   episodeNumber: number,
   watchthrough = 0,
 ) {
-  const existing = await db
-    .select({ id: episodeWatches.id })
-    .from(episodeWatches)
+  await db
+    .delete(episodeWatches)
     .where(
       and(
         eq(episodeWatches.userId, userId),
@@ -115,25 +136,7 @@ export async function toggleEpisodeWatched(
         eq(episodeWatches.seasonNumber, seasonNumber),
         eq(episodeWatches.episodeNumber, episodeNumber),
       ),
-    )
-    .limit(1);
-
-  if (existing.length > 0) {
-    await db
-      .delete(episodeWatches)
-      .where(eq(episodeWatches.id, existing[0].id));
-    return false;
-  }
-
-  await db.insert(episodeWatches).values({
-    userId,
-    tmdbTvId,
-    watchthrough,
-    seasonNumber,
-    episodeNumber,
-    batched: false,
-  });
-  return true;
+    );
 }
 
 export async function markEpisodesWatched(
