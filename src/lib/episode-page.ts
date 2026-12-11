@@ -17,6 +17,8 @@ export type EpisodePage = {
   episode: TmdbEpisodeDetail;
   inLibrary: boolean;
   watched: boolean;
+  /** Decided on the server, so SSR and hydration can't disagree near midnight. */
+  aired: boolean;
   previous: EpisodeNeighbour | null;
   next: EpisodeNeighbour | null;
 };
@@ -111,6 +113,9 @@ export async function getEpisodePageData(
     },
     episode: parsed.data,
     inLibrary: libraryRows.length > 0,
+    aired:
+      !!parsed.data.air_date &&
+      parsed.data.air_date <= new Date().toISOString().slice(0, 10),
     watched: watchRows.length > 0,
     ...neighbours(show, season, episode),
   };

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import {
@@ -69,9 +68,7 @@ function castPeople(guests: EpisodePage["episode"]["guest_stars"]): Person[] {
 export default function EpisodePageView({ data }: { data: EpisodePage }) {
   const { show, episode } = data;
   const prettyDate = usePrettyDate();
-  // Captured once so render stays pure.
-  const [today] = useState(() => new Date().toISOString().slice(0, 10));
-  const unaired = !episode.air_date || episode.air_date > today;
+  const unaired = !data.aired;
   const toggle = useToggleWatched(data);
 
   const heroPath = episode.still_path ?? show.backdropPath;
