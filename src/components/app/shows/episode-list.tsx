@@ -147,6 +147,7 @@ function EpisodeList({
   }, [seasonsOrdered, watchedSet, now]);
 
   // Open the season you're up to (or the latest one once you're caught up).
+  // Only read when the accordion mounts, so later marks don't move it.
   const defaultSeasonAccordionValue = useMemo(() => {
     const season = nextUp?.season_number ?? seasonsOrdered.at(-1)?.[0];
     return season !== undefined ? [`season-${season}`] : [];
@@ -480,7 +481,9 @@ function EpisodeList({
               </p>
             ) : filteredEpisodes.length ? (
               <EpisodeSeasonsAccordion
-                key={defaultSeasonAccordionValue.join()}
+                // Keyed by show, not by the up-next season: remounting when
+                // that changes would close the seasons the user opened.
+                key={currShow}
                 seasonsOrdered={seasonsOrdered}
                 defaultSeasonValue={defaultSeasonAccordionValue}
                 watchedSet={watchedSet}
