@@ -96,7 +96,7 @@ export default function LibraryGrid({
       <div className="flex items-baseline justify-between gap-4">
         <h1 className="text-2xl font-semibold tracking-tight">Library</h1>
         <p className="text-sm tabular-nums text-muted-foreground">
-          {rows.length} shows
+          {rows.length} {rows.length === 1 ? "show" : "shows"}
         </p>
       </div>
 
