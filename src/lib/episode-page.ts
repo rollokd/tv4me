@@ -58,15 +58,27 @@ function neighbours(show: SeriesExtended, season: number, episode: number) {
   return { previous, next };
 }
 
+/** TMDB's 404, which api.ts turns into this message. */
+function isTmdbNotFound(error: unknown) {
+  return error instanceof Error && error.message === "Show not found";
+}
+
+/** Null when TMDB has no such show or episode. */
 export async function getEpisodePageData(
   userId: string,
   showId: number,
   season: number,
   episode: number,
-): Promise<EpisodePage> {
+): Promise<EpisodePage | null> {
+  const orNull = <T,>(promise: Promise<T>) =>
+    promise.catch((error: unknown) => {
+      if (isTmdbNotFound(error)) return null;
+      throw error;
+    });
+
   const [show, rawEpisode, libraryRows, watchRows] = await Promise.all([
-    getShow(showId),
-    getTvEpisode(showId, season, episode),
+    orNull(getShow(showId)),
+    orNull(getTvEpisode(showId, season, episode)),
     db
       .select({ id: shows.tmdbTvId })
       .from(shows)
@@ -87,6 +99,9 @@ export async function getEpisodePageData(
       .limit(1),
   ]);
 
+  const parsed = tmdbEpisodeDetailSchema.safeParse(rawEpisode);
+  if (!show || !parsed.success) return null;
+
   return {
     show: {
       id: show.id,
@@ -94,7 +109,7 @@ export async function getEpisodePageData(
       posterPath: show.poster_path ?? null,
       backdropPath: show.backdrop_path ?? null,
     },
-    episode: tmdbEpisodeDetailSchema.parse(rawEpisode),
+    episode: parsed.data,
     inLibrary: libraryRows.length > 0,
     watched: watchRows.length > 0,
     ...neighbours(show, season, episode),
