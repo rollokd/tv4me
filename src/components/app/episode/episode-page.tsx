@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useMutation } from "@tanstack/react-query";
 import {
   ArrowLeftIcon,
   CalendarDaysIcon,
@@ -19,8 +19,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { setEpisodeWatched } from "@/lib/actions";
 import { episodeCode, imageLoader, usePrettyDate } from "@/lib/client-utils";
 import type { EpisodeNeighbour, EpisodePage } from "@/lib/episode-page";
-import { episodePageKeys } from "@/queries/tmdb/episode-page";
-import { watchlistKeys } from "@/queries/users/watchlist";
+import { useRefreshUserData } from "@/queries/users/refresh";
 
 type Person = { name: string; role: string | null; profilePath: string | null };
 
@@ -310,8 +309,7 @@ function StepLink({
 }
 
 function useToggleWatched(data: EpisodePage) {
-  const queryClient = useQueryClient();
-  const router = useRouter();
+  const refreshUserData = useRefreshUserData();
   const navigate = useNavigate();
   return useMutation({
     mutationFn: () =>
@@ -324,11 +322,7 @@ function useToggleWatched(data: EpisodePage) {
         },
       }),
     onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: episodePageKeys.all }),
-        queryClient.invalidateQueries({ queryKey: watchlistKeys.all }),
-      ]);
-      void router.invalidate();
+      await refreshUserData();
       // Offer to move on when an episode is newly marked watched.
       if (!data.watched && data.next) {
         const next = data.next;

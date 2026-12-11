@@ -35,7 +35,8 @@ import {
   TvIcon,
 } from "lucide-react";
 import { showProgress } from "@/lib/tmdb-airing";
-import { Link, useRouter } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
+import { useRefreshUserData } from "@/queries/users/refresh";
 import { useQuery } from "@tanstack/react-query";
 import EpisodeDetailDialog from "./episode-detail-dialog";
 import EpisodeSeasonsAccordion from "./episode-seasons-accordion";
@@ -73,7 +74,7 @@ function EpisodeList({
   selectedSeries: SeriesWithWatchedKeys | undefined;
   showMobileBackButton?: boolean;
 }) {
-  const router = useRouter();
+  const refreshUserData = useRefreshUserData();
   // Captured once per mount so render stays pure (react-hooks/purity).
   const [now] = useState(() => Date.now());
   const [isStatusPending, startStatusTransition] = useTransition();
@@ -182,7 +183,7 @@ function EpisodeList({
       await markWatchedEpisodes({
         data: { showId: currShow, episodes: targets, watchthrough: 0 },
       });
-      void router.invalidate();
+      void refreshUserData();
     } catch (error) {
       setOptimisticWatchedByShow((current) => ({
         ...current,
@@ -219,7 +220,7 @@ function EpisodeList({
           watchthrough: 0,
         },
       });
-      void router.invalidate();
+      void refreshUserData();
     } catch (error) {
       setOptimisticWatchedByShow((current) => ({
         ...current,
@@ -289,7 +290,7 @@ function EpisodeList({
         data: { showId: currShow, status },
       });
       if (response === "successful") {
-        void router.invalidate();
+        void refreshUserData();
       }
     });
   }

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Link, useRouter } from "@tanstack/react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { useMutation } from "@tanstack/react-query";
 import { CheckIcon, Loader2Icon, SparklesIcon, TvIcon } from "lucide-react";
 import { toast } from "sonner";
 import clsx from "clsx";
@@ -8,7 +8,7 @@ import Image from "@/components/tmdb-image";
 import { setEpisodeWatched } from "@/lib/actions";
 import { episodeCode, imageLoader } from "@/lib/client-utils";
 import type { UpNextItem } from "@/lib/watchlist";
-import { watchlistKeys } from "@/queries/users/watchlist";
+import { useRefreshUserData } from "@/queries/users/refresh";
 
 export default function UpNextList({ items }: { items: UpNextItem[] }) {
   const markWatched = useMarkWatched();
@@ -31,8 +31,7 @@ export default function UpNextList({ items }: { items: UpNextItem[] }) {
  *  row advances to the following episode. Tracks pending rows by show, so a
  *  tap on one row doesn't clear another row's spinner mid-request. */
 function useMarkWatched() {
-  const queryClient = useQueryClient();
-  const router = useRouter();
+  const refreshUserData = useRefreshUserData();
   const [pending, setPending] = useState<ReadonlySet<number>>(new Set());
   const update = (showId: number, add: boolean) =>
     setPending((current) => {
@@ -53,11 +52,7 @@ function useMarkWatched() {
         },
       }),
     onMutate: (item) => update(item.showId, true),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: watchlistKeys.all });
-      // The library route caches watched episodes too.
-      void router.invalidate();
-    },
+    onSuccess: () => refreshUserData(),
     onError: () => toast.error("Couldn't mark that episode watched"),
     // Cleared only after the refetch above, so the row can't be tapped again
     // while it still shows the episode that was just marked.
