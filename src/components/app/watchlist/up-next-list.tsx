@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckIcon, Loader2Icon, SparklesIcon, TvIcon } from "lucide-react";
@@ -27,10 +28,20 @@ export default function UpNextList({ items }: { items: UpNextItem[] }) {
 }
 
 /** Marks an up-next episode watched, then refreshes the watchlist so the
- *  row advances to the following episode. */
+ *  row advances to the following episode. Tracks pending rows by show, so a
+ *  tap on one row doesn't clear another row's spinner mid-request. */
 function useMarkWatched() {
   const queryClient = useQueryClient();
   const router = useRouter();
+  const [pending, setPending] = useState<ReadonlySet<number>>(new Set());
+  const update = (showId: number, add: boolean) =>
+    setPending((current) => {
+      const next = new Set(current);
+      if (add) next.add(showId);
+      else next.delete(showId);
+      return next;
+    });
+
   const mutation = useMutation({
     mutationFn: (item: UpNextItem) =>
       setEpisodeWatched({
@@ -41,17 +52,22 @@ function useMarkWatched() {
           watched: true,
         },
       }),
+    onMutate: (item) => update(item.showId, true),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: watchlistKeys.all });
       // The library route caches watched episodes too.
       void router.invalidate();
     },
     onError: () => toast.error("Couldn't mark that episode watched"),
+    // Cleared only after the refetch above, so the row can't be tapped again
+    // while it still shows the episode that was just marked.
+    onSettled: (_data, _error, item) => update(item.showId, false),
   });
   return {
-    ...mutation,
-    isPendingFor: (showId: number) =>
-      mutation.isPending && mutation.variables?.showId === showId,
+    mutate: (item: UpNextItem) => {
+      if (!pending.has(item.showId)) mutation.mutate(item);
+    },
+    isPendingFor: (showId: number) => pending.has(showId),
   };
 }
 
