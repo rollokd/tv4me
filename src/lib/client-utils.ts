@@ -24,10 +24,13 @@ export function usePrettyDate() {
 // Widths TMDB's image CDN serves for any image type.
 const TMDB_WIDTHS = [92, 154, 185, 300, 342, 500, 780, 1280] as const;
 
-/** Smallest TMDB size at least `width` pixels wide (TmdbImage adds the 2x). */
+/**
+ * Smallest TMDB size at least `width` pixels wide (TmdbImage adds the 2x),
+ * capped at w1280 so a 2x backdrop never pulls the full-size original.
+ */
 export const imageLoader = ({ src, width }: { src: string; width: number }) => {
-  const size = TMDB_WIDTHS.find((w) => w >= width);
-  return `https://image.tmdb.org/t/p/${size ? `w${size}` : "original"}${src}`;
+  const size = TMDB_WIDTHS.find((w) => w >= width) ?? 1280;
+  return `https://image.tmdb.org/t/p/w${size}${src}`;
 };
 
 /** "S02 E08" */
