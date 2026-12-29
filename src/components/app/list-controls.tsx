@@ -30,7 +30,9 @@ export function FilterChips<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]"
+      // Bleeds to the left edge only, so the row never slides under the
+      // sort button beside it.
+      className="-ml-4 flex gap-2 overflow-x-auto pl-4 [scrollbar-width:none]"
     >
       {options.map((o) => {
         const selected = o.value === value;
@@ -78,10 +80,12 @@ export function SortMenu<T extends string>({
         <Button
           variant="ghost"
           size="sm"
+          aria-label={`Sort by ${current?.label ?? ""}`}
           className="h-8 shrink-0 gap-1.5 rounded-full text-muted-foreground"
         >
           <ArrowDownUpIcon className="size-3.5" />
-          {current?.label}
+          {/* Icon only on phones, to leave the row to the filter chips. */}
+          <span className="hidden sm:inline">{current?.label}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">

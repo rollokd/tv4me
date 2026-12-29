@@ -62,7 +62,7 @@ export default function ProfilePage({
           <StatTile
             label="Time watched"
             value={formatDuration(stats.minutesWatched)}
-            hint="Estimated from each show's typical runtime"
+            hint="Each episode's runtime, or the show's typical runtime where TMDB has none"
           />
           <StatTile label="Shows" value={number.format(stats.shows.total)} />
           <StatTile
