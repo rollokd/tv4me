@@ -1,9 +1,7 @@
-"use client";
-
 import { useMemo } from "react";
 import EpisodeList from "./episode-list";
 import { useShowsShell } from "./shows-shell";
-import { Card, CardContent } from "@/components/ui/card";
+import { Link } from "@tanstack/react-router";
 
 export default function ShowDetailsPane({ showId }: { showId: number }) {
   const { series } = useShowsShell();
@@ -14,16 +12,18 @@ export default function ShowDetailsPane({ showId }: { showId: number }) {
 
   if (!selectedSeries) {
     return (
-      <Card className="h-full border-border/70 bg-card/85">
-        <CardContent className="flex h-full min-h-105 flex-col items-center justify-center gap-2 p-8 text-center text-muted-foreground">
-          <p className="text-xl font-medium tracking-[-0.03em]">
-            Show not found
-          </p>
-          <p className="max-w-sm text-sm leading-7">
-            This show is not currently in your library.
-          </p>
-        </CardContent>
-      </Card>
+      <div className="mx-auto max-w-md px-4 py-24 text-center">
+        <p className="text-xl font-semibold tracking-tight">Show not found</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          This show isn&apos;t in your library.
+        </p>
+        <Link
+          to="/shows"
+          className="mt-4 inline-block text-sm font-medium text-accent hover:underline"
+        >
+          Back to Library
+        </Link>
+      </div>
     );
   }
 

@@ -3,7 +3,7 @@ import { getSession } from "@/lib/actions";
 
 export const Route = createFileRoute("/(auth)")({
   beforeLoad: async () => {
-    if (await getSession()) throw redirect({ to: "/shows" });
+    if (await getSession()) throw redirect({ to: "/watch-list", search: { tab: "up-next" } });
   },
   component: AuthLayout,
 });

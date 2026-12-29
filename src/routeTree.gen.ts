@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as appRouteRouteImport } from './routes/(app)/route'
 import { Route as authRouteRouteImport } from './routes/(auth)/route'
 import { Route as appShowsRouteRouteImport } from './routes/(app)/shows/route'
+import { Route as appProfileIndexRouteImport } from './routes/(app)/profile/index'
 import { Route as appSearchIndexRouteImport } from './routes/(app)/search/index'
 import { Route as appShowsIndexRouteImport } from './routes/(app)/shows/index'
 import { Route as appShowsIdRouteImport } from './routes/(app)/shows/$id'
@@ -21,6 +22,7 @@ import { Route as appWatchListIndexRouteImport } from './routes/(app)/watch-list
 import { Route as authLoginIndexRouteImport } from './routes/(auth)/login/index'
 import { Route as authSignupIndexRouteImport } from './routes/(auth)/signup/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as appEpisodesShowIdSeasonEpisodeRouteImport } from './routes/(app)/episodes/$showId.$season.$episode'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -38,6 +40,11 @@ const authRouteRoute = authRouteRouteImport.update({
 const appShowsRouteRoute = appShowsRouteRouteImport.update({
   id: '/shows',
   path: '/shows',
+  getParentRoute: () => appRouteRoute,
+} as any)
+const appProfileIndexRoute = appProfileIndexRouteImport.update({
+  id: '/profile/',
+  path: '/profile/',
   getParentRoute: () => appRouteRoute,
 } as any)
 const appSearchIndexRoute = appSearchIndexRouteImport.update({
@@ -80,29 +87,39 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const appEpisodesShowIdSeasonEpisodeRoute =
+  appEpisodesShowIdSeasonEpisodeRouteImport.update({
+    id: '/episodes/$showId/$season/$episode',
+    path: '/episodes/$showId/$season/$episode',
+    getParentRoute: () => appRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/shows': typeof appShowsRouteRouteWithChildren
   '/shows/$id': typeof appShowsIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/profile/': typeof appProfileIndexRoute
   '/search/': typeof appSearchIndexRoute
   '/shows/': typeof appShowsIndexRoute
   '/trending/': typeof appTrendingIndexRoute
   '/watch-list/': typeof appWatchListIndexRoute
   '/login/': typeof authLoginIndexRoute
   '/signup/': typeof authSignupIndexRoute
+  '/episodes/$showId/$season/$episode': typeof appEpisodesShowIdSeasonEpisodeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/shows/$id': typeof appShowsIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/profile': typeof appProfileIndexRoute
   '/search': typeof appSearchIndexRoute
   '/shows': typeof appShowsIndexRoute
   '/trending': typeof appTrendingIndexRoute
   '/watch-list': typeof appWatchListIndexRoute
   '/login': typeof authLoginIndexRoute
   '/signup': typeof authSignupIndexRoute
+  '/episodes/$showId/$season/$episode': typeof appEpisodesShowIdSeasonEpisodeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -112,12 +129,14 @@ export interface FileRoutesById {
   '/(app)/shows': typeof appShowsRouteRouteWithChildren
   '/(app)/shows/$id': typeof appShowsIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/(app)/profile/': typeof appProfileIndexRoute
   '/(app)/search/': typeof appSearchIndexRoute
   '/(app)/shows/': typeof appShowsIndexRoute
   '/(app)/trending/': typeof appTrendingIndexRoute
   '/(app)/watch-list/': typeof appWatchListIndexRoute
   '/(auth)/login/': typeof authLoginIndexRoute
   '/(auth)/signup/': typeof authSignupIndexRoute
+  '/(app)/episodes/$showId/$season/$episode': typeof appEpisodesShowIdSeasonEpisodeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -126,23 +145,27 @@ export interface FileRouteTypes {
     | '/shows'
     | '/shows/$id'
     | '/api/auth/$'
+    | '/profile/'
     | '/search/'
     | '/shows/'
     | '/trending/'
     | '/watch-list/'
     | '/login/'
     | '/signup/'
+    | '/episodes/$showId/$season/$episode'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/shows/$id'
     | '/api/auth/$'
+    | '/profile'
     | '/search'
     | '/shows'
     | '/trending'
     | '/watch-list'
     | '/login'
     | '/signup'
+    | '/episodes/$showId/$season/$episode'
   id:
     | '__root__'
     | '/'
@@ -151,12 +174,14 @@ export interface FileRouteTypes {
     | '/(app)/shows'
     | '/(app)/shows/$id'
     | '/api/auth/$'
+    | '/(app)/profile/'
     | '/(app)/search/'
     | '/(app)/shows/'
     | '/(app)/trending/'
     | '/(app)/watch-list/'
     | '/(auth)/login/'
     | '/(auth)/signup/'
+    | '/(app)/episodes/$showId/$season/$episode'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -194,6 +219,13 @@ declare module '@tanstack/react-router' {
       path: '/shows'
       fullPath: '/shows'
       preLoaderRoute: typeof appShowsRouteRouteImport
+      parentRoute: typeof appRouteRoute
+    }
+    '/(app)/profile/': {
+      id: '/(app)/profile/'
+      path: '/profile'
+      fullPath: '/profile/'
+      preLoaderRoute: typeof appProfileIndexRouteImport
       parentRoute: typeof appRouteRoute
     }
     '/(app)/search/': {
@@ -252,6 +284,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/(app)/episodes/$showId/$season/$episode': {
+      id: '/(app)/episodes/$showId/$season/$episode'
+      path: '/episodes/$showId/$season/$episode'
+      fullPath: '/episodes/$showId/$season/$episode'
+      preLoaderRoute: typeof appEpisodesShowIdSeasonEpisodeRouteImport
+      parentRoute: typeof appRouteRoute
+    }
   }
 }
 
@@ -271,16 +310,20 @@ const appShowsRouteRouteWithChildren = appShowsRouteRoute._addFileChildren(
 
 interface appRouteRouteChildren {
   appShowsRouteRoute: typeof appShowsRouteRouteWithChildren
+  appProfileIndexRoute: typeof appProfileIndexRoute
   appSearchIndexRoute: typeof appSearchIndexRoute
   appTrendingIndexRoute: typeof appTrendingIndexRoute
   appWatchListIndexRoute: typeof appWatchListIndexRoute
+  appEpisodesShowIdSeasonEpisodeRoute: typeof appEpisodesShowIdSeasonEpisodeRoute
 }
 
 const appRouteRouteChildren: appRouteRouteChildren = {
   appShowsRouteRoute: appShowsRouteRouteWithChildren,
+  appProfileIndexRoute: appProfileIndexRoute,
   appSearchIndexRoute: appSearchIndexRoute,
   appTrendingIndexRoute: appTrendingIndexRoute,
   appWatchListIndexRoute: appWatchListIndexRoute,
+  appEpisodesShowIdSeasonEpisodeRoute: appEpisodesShowIdSeasonEpisodeRoute,
 }
 
 const appRouteRouteWithChildren = appRouteRoute._addFileChildren(

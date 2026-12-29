@@ -112,7 +112,7 @@ export function getShow(id: number): Promise<SeriesExtended> {
   );
 }
 
-function getSeason(id: number, seasonNumber: number): Promise<Season> {
+export function getSeason(id: number, seasonNumber: number): Promise<Season> {
   return seasonCache.getOrFetch(
     `tv/${id}/season/${seasonNumber}`,
     () => tmdbJson<Season>(`${BASE_URL}tv/${id}/season/${seasonNumber}`),

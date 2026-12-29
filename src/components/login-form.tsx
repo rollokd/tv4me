@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useState } from "react";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
 
@@ -22,6 +23,7 @@ export function LoginForm({
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const submitHandler = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -37,8 +39,10 @@ export function LoginForm({
         {
           onRequest: () => setLoading(true),
           onSuccess: async () => {
+            // Query keys aren't per user, so drop the previous account's data.
+            queryClient.clear();
             await router.invalidate();
-            await navigate({ to: "/shows" });
+            await navigate({ to: "/watch-list", search: { tab: "up-next" } });
           },
         },
       );

@@ -35,10 +35,11 @@ import {
   TvIcon,
 } from "lucide-react";
 import Image from "@/components/tmdb-image";
-import { useNavigate, useRouter } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useMemo, useState, useTransition } from "react";
 import { useDebounce } from "use-debounce";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRefreshUserData } from "@/queries/users/refresh";
 
 function statusLabel(status: ShowStatus) {
   if (status === "active") return "Active";
@@ -65,7 +66,7 @@ export default function ShowCommandDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const router = useRouter();
+  const refreshUserData = useRefreshUserData();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [query, setQuery] = useState("");
@@ -130,7 +131,7 @@ export default function ShowCommandDialog({
             show.tmdbTvId === showId ? { ...show, status } : show,
           ),
         );
-        void router.invalidate();
+        void refreshUserData();
       }
     });
   }
@@ -149,7 +150,7 @@ export default function ShowCommandDialog({
             poster_path: show.poster_path ?? null,
           },
         ]);
-        void router.invalidate();
+        void refreshUserData();
       }
     });
   }
