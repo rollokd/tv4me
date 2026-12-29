@@ -12,9 +12,14 @@ import {
 
 const isDev = process.env.NODE_ENV === "development";
 
+// Better Auth keys its production defaults (rate limiting on, default-secret
+// check) off NODE_ENV === "production", which Vercel's function runtime does
+// not reliably set. Treat anything that isn't the local dev server as deployed.
+const isDeployed = !isDev;
+
 const secret = process.env.BETTER_AUTH_SECRET;
-if (!secret && process.env.NODE_ENV === "production") {
-  throw new Error("BETTER_AUTH_SECRET must be set in production");
+if (!secret && isDeployed) {
+  throw new Error("BETTER_AUTH_SECRET must be set outside local development");
 }
 
 // Only this project's hosts: never every *.vercel.app deployment.
@@ -59,6 +64,7 @@ export const auth = betterAuth({
   rateLimit: {
     // Database storage so limits hold across serverless instances. Vercel
     // sets x-forwarded-for to the real client IP, which Better Auth keys on.
+    enabled: isDeployed,
     storage: "database",
     customRules: {
       "/sign-in/email": { window: 60, max: 5 },
